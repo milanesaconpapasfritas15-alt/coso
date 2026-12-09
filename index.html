@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Generador de tarjetas de identidad argentinas.">
+<title>Tarjeta ID</title>
+<script src="https://cdn.jsdelivr.net/npm/bwip-js@3.4.4/dist/bwip-js-min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#0e1418;--fg:#e8eef2;--mut:#8fa3b0;--card:#16212a;--in:#0b1116;--bd:#26343f;--pr:#2f8dc4}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:700px;margin:0 auto;padding:24px 16px 40px}
+  h1{font-size:19px;margin:0 0 3px;letter-spacing:-.02em}
+  .sub{font-size:11.5px;color:var(--mut);margin:0}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+  .grid label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+  .grid .wide{grid-column:span 2}
+  .grid input,.grid select{font:inherit;font-size:12px;padding:7px 8px;border-radius:7px;border:1px solid var(--bd);background:var(--in);color:var(--fg);width:100%}
+  .grid input:focus,.grid select:focus{outline:none;border-color:var(--pr)}
+  .grid input[type=file]{padding:5px;font-size:10.5px}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+  .tabs{display:flex;gap:6px}
+  .tab,.btn{font:inherit;font-size:11.5px;padding:7px 13px;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+  .tab.on{background:var(--pr);color:#fff;border-color:transparent}
+  .btn{background:var(--pr);color:#fff;border-color:transparent;font-weight:500}
+  .btn.sec{background:var(--card);color:var(--fg);border-color:var(--bd);font-weight:400}
+  .acts{display:flex;gap:6px}
+  .stage{display:flex;justify-content:center;overflow-x:auto}
+  .card{width:600px;height:378px;border-radius:11px;overflow:hidden;position:relative;box-shadow:0 12px 30px rgba(0,0,0,.4);background:#fff;color:#111;flex:none}
+  .cardInner{position:absolute;inset:0;background:linear-gradient(160deg,#dceefb 0%,#f4fafe 38%,#cfe6f7 70%,#eaf6fd 100%)}
+  .gui{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+  .band{position:absolute;left:0;top:0;width:100%;height:56px;background:linear-gradient(90deg,#1a6ea8,#2f8dc4 55%,#1a6ea8);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .bandTx{display:flex;flex-direction:column;gap:2px}
+  .pais{font-size:9.5px;letter-spacing:.22em;color:#eaf6ff;font-weight:600}
+  .doc{font-size:12.5px;letter-spacing:.1em;color:#fff;font-weight:800}
+  .esc{width:34px;height:39px;flex:none}
+  .tram{position:absolute;right:16px;top:63px;font-size:8.5px;letter-spacing:.1em;color:#124a71}
+  .tram b{font-size:11px;letter-spacing:.04em}
+  .foto{position:absolute;left:16px;top:90px;width:152px;height:186px;background:#c9dcea;border:1px solid #7fa9c4;display:flex;align-items:center;justify-content:center;font-size:10px;color:#5c7f96;letter-spacing:.1em;overflow:hidden}
+  .foto img{width:100%;height:100%;object-fit:cover}
+  .firma{position:absolute;left:16px;top:288px;width:152px;height:1px;background:#7fa9c4}
+  .ej{position:absolute;left:16px;top:296px;font-size:8.5px;letter-spacing:.16em;color:#124a71;font-weight:700}
+  .col{position:absolute;top:90px;width:172px}
+  .lbl{font-size:7px;letter-spacing:.13em;color:#3d7799;margin:11px 0 1px;font-weight:600}
+  .col .lbl:first-child{margin-top:0}
+  .val{font-size:11.5px;font-weight:700;color:#0d2c40;line-height:1.15;text-transform:uppercase;word-break:break-word}
+  .num{position:absolute;left:186px;top:274px;font-size:42px;font-weight:800;color:#c8102e;font-variant-numeric:tabular-nums}
+  .mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+  .blk{position:absolute}
+  .mrz{position:absolute;left:18px;top:158px;width:566px;font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.55;letter-spacing:4.6px;color:#111;background:rgba(255,255,255,.72);padding:5px 7px;border:1px solid #9dc0d6;overflow:hidden}
+  .bcWrap{position:absolute;left:18px;top:238px;width:300px;height:104px;background:#fff;border:1px solid #9dc0d6;padding:2px}
+  .bcWrap canvas{width:296px;height:100px;display:block}
+  .huella{position:absolute;left:336px;top:238px;width:96px;height:104px;background:rgba(255,255,255,.6);border:1px solid #9dc0d6;display:flex;align-items:center;justify-content:center;font-size:8px;color:#5c7f96;letter-spacing:.12em}
+  .arg{position:absolute;right:22px;bottom:16px;font-size:15px;letter-spacing:.3em;color:#124a71;font-weight:800}
+  .notes{margin-top:10px;font-size:11px}
+  .warn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);padding:7px 10px;border-radius:7px}
+  .legend{margin-top:14px;font-size:10.5px;line-height:1.55;color:var(--mut);border-top:1px solid var(--bd);padding-top:10px}
+  footer{margin-top:18px;font-size:10px;color:var(--mut);text-align:center;line-height:1.6}
+  @media(max-width:680px){.grid{grid-template-columns:1fr 1fr}.stage{justify-content:flex-start}}
+  @media print{
+    body{background:#fff}
+    .head,.grid,.bar,.notes,.legend,footer{display:none}
+    .wrap{padding:0;max-width:none}
+    .stage{justify-content:flex-start}
+    .card{box-shadow:none;border-radius:0;width:85.6mm;height:54mm}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Generador de tarjeta de identidad</h1>
+      <p class="sub">Formato ID-1 · MRZ TD1 con dígitos verificadores ICAO · CUIL · PDF417</p>
+    </div>
+    <button class="btn sec" id="rnd">Aleatorio</button>
+  </div>
+
+  <div class="grid">
+    <label>Apellido<input id="f_ape" value="GÓMEZ"></label>
+    <label>Nombre<input id="f_nom" value="MARTÍN ALEJANDRO"></label>
+    <label>Sexo<select id="f_sexo"><option value="M">M</option><option value="F">F</option><option value="X">X</option></select></label>
+    <label>Nacimiento<input id="f_nac" type="date" value="1989-04-17"></label>
+    <label>Lugar de nacimiento<input id="f_lug" value="C.A.B.A."></label>
+    <label>Número (8 díg.)<input id="f_dni" value="28461937" maxlength="8"></label>
+    <label>N° de trámite<input id="f_tra" value="00184739205" maxlength="11"></label>
+    <label>Emisión<input id="f_emi" type="date" value="2023-06-02"></label>
+    <label>Vencimiento<input id="f_ven" type="date" value="2038-06-02"></label>
+    <label class="wide">Domicilio<input id="f_dom" value="AV. SIEMPRE VIVA 742, PISO 3 DTO. B"></label>
+    <label>Prefijo CUIL<input id="f_pre" value="20" maxlength="2"></label>
+    <label>Foto<input id="f_foto" type="file" accept="image/*"></label>
+  </div>
+
+  <div class="bar">
+    <div class="tabs">
+      <button class="tab on" data-s="frente">Frente</button>
+      <button class="tab" data-s="dorso">Dorso</button>
+    </div>
+    <div class="acts">
+      <button class="btn" id="png">PNG</button>
+      <button class="btn sec" id="print">Imprimir</button>
+    </div>
+  </div>
+
+  <div class="stage"><div class="card" id="card"></div></div>
+  <div class="notes" id="notes"></div>
+
+  <div class="legend">
+    <b>Calculado de verdad:</b> los tres dígitos verificadores de la MRZ, el dígito compuesto y el del CUIL usan el algoritmo ICAO 7-3-1 con módulo 10/11. El PDF417 se codifica real.
+    <br><b>Aproximación:</b> tipografía, escudo, guilloche y fondo no son los oficiales.
+  </div>
+
+  <footer>No oficial · no válido como documento de identidad</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let side = 'frente', foto = null;
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const dmy = iso => iso ? iso.split('-').reverse().join('/') : '';
+const ymd = iso => iso ? iso.slice(2).replace(/-/g,'') : '';
+const val = c => c === '<' ? 0 : /[0-9]/.test(c) ? +c : c.charCodeAt(0) - 55;
+const cd = str => { const w=[7,3,1]; let s=0; for(let i=0;i<str.length;i++) s += val(str[i])*w[i%3]; return String(s%10); };
+
+function mrz(){
+  const dni = $('f_dni').value.replace(/\D/g,'').padStart(8,'0').slice(0,8);
+  const l1 = ('IDARG' + dni.padEnd(9,'<') + cd(dni) + '<'.repeat(15)).slice(0,30);
+  const nac = ymd($('f_nac').value) || '000000';
+  const ven = ymd($('f_ven').value) || '000000';
+  const sx = {M:'M',F:'F',X:'<'}[$('f_sexo').value] || '<';
+  const body = nac + cd(nac) + sx + ven + cd(ven) + 'ARG' + '<'.repeat(11);
+  const comp = cd(l1.slice(5,30) + body.slice(0,7) + body.slice(8,15) + body.slice(18,29));
+  const l2 = (body + comp).slice(0,30);
+  const ape = plain($('f_ape').value).replace(/[^A-Z ]/g,'').trim().replace(/ +/g,'<');
+  const nom = plain($('f_nom').value).replace(/[^A-Z ]/g,'').trim().replace(/ +/g,'<');
+  return [l1, l2, (ape + '<<' + nom).padEnd(30,'<').slice(0,30)];
+}
+
+function cuil(){
+  const pre = ($('f_pre').value.replace(/\D/g,'') || '20').padStart(2,'0').slice(0,2);
+  const dni = $('f_dni').value.replace(/\D/g,'').padStart(8,'0').slice(0,8);
+  const base = pre + dni, w=[5,4,3,2,7,6,5,4,3,2];
+  let s=0; for(let i=0;i<10;i++) s += (+base[i])*w[i];
+  let d = 11 - (s % 11);
+  if (d === 11) d = 0;
+  if (d === 10) return '23' + dni + '9';
+  return base + d;
+}
+
+const fmt = n => n.replace(/(\d{2})(\d{3})(\d{3})/, '$1.$2.$3');
+const esc = () => `<svg class="esc" viewBox="0 0 40 46"><path d="M20 1 39 7v18c0 11-9 18-19 21C10 43 1 36 1 25V7Z" fill="#fff" stroke="#8a5a2b" stroke-width="1.6"/><path d="M4 9h32v15c0 9-7 15-16 18C11 39 4 33 4 24Z" fill="#75AADB"/><path d="M20 9v33" stroke="#fff" stroke-width="5"/><path d="M4 21h32" stroke="#fff" stroke-width="5"/><circle cx="20" cy="13" r="3.4" fill="#F6B40E"/></svg>`;
+
+function render(){
+  const dni = $('f_dni').value.replace(/\D/g,'').padStart(8,'0');
+  const [l1,l2,l3] = mrz();
+  const ej = $('f_sexo').value === 'F' ? 'B' : 'A';
+
+  if (side === 'frente'){
+    $('card').innerHTML = `<div class="cardInner">
+      <svg class="gui" viewBox="0 0 600 378" preserveAspectRatio="none"><defs>
+      <pattern id="gp" width="46" height="46" patternUnits="userSpaceOnUse">
+      <circle cx="23" cy="23" r="19" fill="none" stroke="#1b6fa8" stroke-width=".5"/>
+      <circle cx="23" cy="23" r="13" fill="none" stroke="#1b6fa8" stroke-width=".5"/>
+      <circle cx="23" cy="23" r="7" fill="none" stroke="#1b6fa8" stroke-width=".5"/>
+      </pattern></defs><rect width="600" height="378" fill="url(#gp)"/></svg>
+      <div class="band"><div class="bandTx"><span class="pais">REPÚBLICA ARGENTINA</span><span class="doc">DOCUMENTO NACIONAL DE IDENTIDAD</span></div>${esc()}</div>
+      <div class="tram">N° TRÁMITE <b>${$('f_tra').value.replace(/\D/g,'').padStart(11,'0')}</b></div>
+      <div class="foto">${foto ? `<img src="${foto}">` : '<span>FOTO</span>'}</div>
+      <div class="firma"></div><div class="ej">EJEMPLAR ${ej}</div>
+      <div class="col" style="left:186px">
+        <div class="lbl">APELLIDO</div><div class="val">${plain($('f_ape').value)}</div>
+        <div class="lbl">NOMBRE</div><div class="val">${plain($('f_nom').value)}</div>
+        <div class="lbl">SEXO</div><div class="val">${$('f_sexo').value}</div>
+        <div class="lbl">FECHA DE NACIMIENTO</div><div class="val">${dmy($('f_nac').value)}</div>
+      </div>
+      <div class="col" style="left:372px">
+        <div class="lbl">LUGAR DE NACIMIENTO</div><div class="val">${plain($('f_lug').value)}</div>
+        <div class="lbl">NACIONALIDAD</div><div class="val">ARGENTINA</div>
+        <div class="lbl">FECHA DE EMISIÓN</div><div class="val">${dmy($('f_emi').value)}</div>
+        <div class="lbl">FECHA DE VENCIMIENTO</div><div class="val">${dmy($('f_ven').value)}</div>
+      </div>
+      <div class="num">${fmt(dni)}</div></div>`;
+  } else {
+    $('card').innerHTML = `<div class="cardInner">
+      <svg class="gui" viewBox="0 0 600 378" preserveAspectRatio="none"><rect width="600" height="378" fill="url(#gp)"/></svg>
+      <div class="band"><div class="bandTx"><span class="pais">REPÚBLICA ARGENTINA</span><span class="doc">DOCUMENTO NACIONAL DE IDENTIDAD</span></div>${esc()}</div>
+      <div class="blk" style="left:18px;top:74px"><div class="lbl">C.U.I.L.</div><div class="val mono">${cuil().replace(/(\d{2})(\d{8})(\d)/,'$1-$2-$3')}</div></div>
+      <div class="blk" style="left:18px;top:112px;width:520px"><div class="lbl">DOMICILIO</div><div class="val">${plain($('f_dom').value)}</div></div>
+      <div class="mrz"><div>${l1}</div><div>${l2}</div><div>${l3}</div></div>
+      <div class="bcWrap"><canvas id="bc" width="300" height="104"></canvas></div>
+      <div class="huella"><span>HUELLA</span></div>
+      <div class="arg">ARGENTINA</div>
+      <div class="ej" style="top:auto;bottom:14px">EJEMPLAR ${ej}</div></div>`;
+    const c = $('bc');
+    try {
+      const r = bwipjs.toCanvas(c, { bcid:'pdf417', text: l1+l2+l3, scale:2, height:8, includetext:false });
+      if (r && r.then) r.catch(()=>fb(c));
+    } catch(e){ fb(c); }
+  }
+
+  const n = [];
+  if (!/^\d{8}$/.test($('f_dni').value)) n.push('El número debe tener 8 dígitos.');
+  if ($('f_nac').value && $('f_emi').value && $('f_nac').value >= $('f_emi').value) n.push('La emisión es anterior al nacimiento.');
+  $('notes').innerHTML = n.length ? `<div class="warn">${n.join(' ')}</div>` : '';
+}
+
+function fb(c){ const x=c.getContext('2d'); for(let i=0;i<300;i+=4){ x.fillStyle = Math.random()>.5?'#111':'#fff'; x.fillRect(i,4,2,96); } }
+
+['f_ape','f_nom','f_sexo','f_nac','f_lug','f_dni','f_tra','f_emi','f_ven','f_dom','f_pre'].forEach(id => {
+  $(id).addEventListener('input', render); $(id).addEventListener('change', render);
+});
+$('f_foto').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader(); rd.onload = ev => { foto = ev.target.result; render(); }; rd.readAsDataURL(f);
+});
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on'); side = t.dataset.s; render();
+}));
+$('rnd').addEventListener('click', () => {
+  const A=['GÓMEZ','FERNÁNDEZ','SOSA','QUIROGA','BENÍTEZ','CÁCERES','LUNA','MOLINA','ROJAS','ACOSTA','VERA','MEDINA','AGUIRRE','PALACIOS','CABRERA','NÚÑEZ','OJEDA','LEDESMA','SALVATIERRA','BRITOS'];
+  const N=['MARTÍN ALEJANDRO','JULIETA','FACUNDO','CAMILA','IGNACIO','MICAELA','LUCAS','VALENTINA','TOMÁS','SOFÍA','EMILIANO','ROCÍO','GASTÓN','MILAGROS','NICOLÁS'];
+  const L=['C.A.B.A.','MENDOZA','CÓRDOBA','SALTA','ROSARIO','TUCUMÁN','MAR DEL PLATA','NEUQUÉN','MISIONES','SAN JUAN'];
+  const r=a=>a[Math.floor(Math.random()*a.length)], p=n=>String(n).padStart(2,'0');
+  $('f_ape').value=r(A); $('f_nom').value=r(N); $('f_lug').value=r(L);
+  $('f_sexo').value = Math.random()>.5?'M':'F';
+  $('f_dni').value = String(Math.floor(10000000+Math.random()*89000000));
+  $('f_tra').value = String(Math.floor(1e9+Math.random()*9e9));
+  const ay = 1955+Math.floor(Math.random()*45), an = ay+18+Math.floor(Math.random()*25);
+  $('f_nac').value = `${ay}-${p(1+Math.floor(Math.random()*12))}-${p(1+Math.floor(Math.random()*28))}`;
+  $('f_emi').value = `${an}-${p(1+Math.floor(Math.random()*12))}-${p(1+Math.floor(Math.random()*28))}`;
+  $('f_ven').value = `${an+15}-${$('f_emi').value.slice(5)}`;
+  $('f_dom').value = `CALLE ${100+Math.floor(Math.random()*3900)}, PISO ${Math.floor(Math.random()*12)} DTO. ${r(['A','B','C','D'])}`;
+  render();
+});
+$('print').addEventListener('click', () => window.print());
+$('png').addEventListener('click', async () => {
+  try {
+    const cv = await html2canvas($('card'), { scale:3, backgroundColor:'#fff' });
+    const url = cv.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url; a.download = `id-${side}-${$('f_dni').value}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch(e){ window.open($('card').outerHTML, '_blank'); }
+});
+render();
+</script>
+</body>
+</html>
